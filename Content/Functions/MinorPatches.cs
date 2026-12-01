@@ -274,8 +274,15 @@ public class MinorPatches : ModSystem
         // “草药” 绘制的是否是开花图案
         On_TileDrawing.IsAlchemyPlantHarvestable += TileDrawing_IsAlchemyPlantHarvestable;
         // “草药” 是否可以被 “再生法杖” 收割
-        IL_Player.PlaceThing_Tiles_BlockPlacementForAssortedThings +=
-            Player_PlaceThing_Tiles_BlockPlacementForAssortedThings;
+        // tModLoader 2026.10 added a tile type parameter to the placement method.
+        const string placementMethod = "PlaceThing_Tiles_BlockPlacementForAssortedThings";
+        const BindingFlags placementFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var herbPlacement = typeof(Player).GetMethod(placementMethod, placementFlags, [typeof(bool), typeof(int)])
+            ?? typeof(Player).GetMethod(placementMethod, placementFlags, [typeof(bool)]);
+        if (herbPlacement is not null)
+            MonoModHooks.Modify(herbPlacement, Player_PlaceThing_Tiles_BlockPlacementForAssortedThings);
+        else
+            Mod.Logger.Warn("Staff of Regeneration auto-replanting is unavailable: Terraria's herb placement method was not found.");
         // “草药” 是否掉落成熟时候物品
         On_WorldGen.IsHarvestableHerbWithSeed += WorldGen_IsHarvestableHerbWithSeed;
         // “南瓜”生长速度
