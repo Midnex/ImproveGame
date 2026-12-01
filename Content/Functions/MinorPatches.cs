@@ -274,7 +274,6 @@ public class MinorPatches : ModSystem
         // “草药” 绘制的是否是开花图案
         On_TileDrawing.IsAlchemyPlantHarvestable += TileDrawing_IsAlchemyPlantHarvestable;
         // “草药” 是否可以被 “再生法杖” 收割
-        // tModLoader 2026.10 added a tile type parameter to the placement method.
         const string placementMethod = "PlaceThing_Tiles_BlockPlacementForAssortedThings";
         const BindingFlags placementFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var herbPlacement = typeof(Player).GetMethod(placementMethod, placementFlags, [typeof(bool), typeof(int)])
